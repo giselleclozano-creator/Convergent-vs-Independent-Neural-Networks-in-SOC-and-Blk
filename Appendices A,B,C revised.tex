@@ -1,0 +1,317 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{makecell}
+\geometry{margin=1in}
+\newcommand{\Sunit}{$\mathit{S{''}}$}
+\newcommand{\Munit}{$\mathit{M{''}}$}
+\raggedright
+
+\begin{document}
+
+\section*{Appendix A: Activation Function}
+
+The activation function computes the activation state of unit \( j \) at moment \( t \), symbolized as \( a_{j,t} \), according to the following case-branch (i.e., conditional) equation:
+
+\[
+a_{j,t} =
+\begin{cases}
+a_{S^*,t}
+& \begin{array}{l}
+\text{if } a_{S^*,t} > 0.0 \text{ and } j \in D \cup M' \\
+\text{(Unconditional activation)}
+\end{array} \\[12pt]
+
+L(\mathit{exc}_{j,t}) + \tau_j L(\mathit{exc}_{j,t-1})[1 - L(\mathit{exc}_{j,t})] - L(\mathit{inh}_{j,t}) 
+& \begin{array}{l}
+\text{if } L(\mathit{exc}_{j,t}) > L(\mathit{inh}_{j,t}) \\
+\text{and } L(\mathit{exc}_{j,t}) \geq \theta_{j,t} \\
+\text{(Conditional Activation: Reactivation)}
+\end{array} \\[12pt]
+
+L(\mathit{exc}_{j,t-1}) - \kappa_j L(\mathit{exc}_{j,t-1}) 
+& \begin{array}{l}
+\text{if } L(\mathit{exc}_{j,t}) > L(\mathit{inh}_{j,t}) \\
+\text{and } L(\mathit{exc}_{j,t}) < \theta_{j,t} \\
+\text{(Conditional Activation: Decay)}
+\end{array} \\[12pt]
+
+0 
+& \begin{array}{l}
+\text{if } L(\mathit{exc}_{j,t}) \leq L(\mathit{inh}_{j,t}) \\
+\text{(Conditional Activation: Deactivation)}
+\end{array}
+\end{cases}
+\]
+
+\subsection*{Glossary of Symbols (Appendix A)}
+
+\begin{tabular}{ll}
+  \toprule
+  Symbol & Description \\
+  \midrule
+  \( a_{j,t} \) & Activation of unit \( j \) at time \( t \) \\
+  \( a_{S^*,t} \) & Activation level from stimulus \( S^* \) \\
+  \( \theta_{j,t} \) & Dynamic activation threshold for unit \( j \) \\
+  \( \mathit{exc}_{j,t} \) & Net excitatory input to unit \( j \) \\
+  \( \mathit{inh}_{j,t} \) & Net inhibitory input to unit \( j \) \\
+  \( \tau_j \) & Temporal summation parameter (constant for all units) \\
+  \( \kappa_j \) & Temporal decay parameter (constant for all units)\\
+  \( L(x) \) & Logistic function with argument \( x \), either \( \mathit{exc}_{j,t} \) or \( \mathit{inh}_{j,t} \) \\
+  \bottomrule
+\end{tabular}
+
+The activation function determines whether unit \( j \) at time \( t \) activates unconditionally, or conditionally; in the latter, the function determines whether \( j \) at time \( t \) reactivates, decays, or deactivates based on how much excitatory versus inhibitory input it gets, compared to a threshold:
+\begin{itemize}
+  \item \textbf{Reactivation:} Unit becomes active if excitation > inhibition and threshold is met.
+  \item \textbf{Decay:} If excitation \( > \) inhibition but threshold not met, previous activation fades.
+  \item \textbf{Deactivation:} If inhibition dominates, unit turns off.
+\end{itemize}
+
+\noindent ``Unconditional Activation'' refers to direct activation by biologically significant stimuli (\(S^*\)) and overrides all others.
+This is a discrete-time function that returns a value within the open interval (0.0, 1.0), intended to simulate \( a_{j,t} \). The subscript \( t \) denotes an abstract moment of relatively short (perhaps in the order of ms) but undefined duration. A moment \( t \) is also interpreted as a moment in objective time that is structure- or functioning-based. This objectivist interpretation of a moment \( t \) is consistent with the assumption that \( t \) has a constant duration across all units, connections, networks, and simulations. Under this interpretation, no internal clock or time representation is assumed.
+
+The function is defined by two mutually exclusive modes of neural-unit functioning: unconditional and conditional, where the latter consists of three mutually exclusive modes. These qualifiers do not refer to unconditioned or conditioned reflexes.
+
+\subsection*{Unconditional Activation Mode}
+
+Unconditional activation refers to \( D \) and \( M' \) activations directly by \( S^* \) via fixed, maximally strong connections (thick lines in networks). This unconditional-activation mode reads as follows: \( a_{j,t} = a_{S^*,t} \) if \( a_{S^*,t} > 0.0 \) and \( j \in D \cup M' \), where \( a_{j,t} \) denotes the activation of unit \( j \) at time \( t \), and \( a_{S^*,t} \) denotes the activation of \( S^* \). “Unconditional” here means this mode operates independently of the activations of any other \( S' \) units and involves only \( D \) and \( M' \) units. Their activations by \( S^* \) thus take precedence over their activations by any other \( S' \) units. The simplifying assumption here is that while biologically significant stimuli are present and affecting an organism, however briefly, no other stimuli do (or do so but negligibly so). For example, let \( a_{S^*,t} = 0.7 \), set according to the training protocol of interest, which would simulate a relatively intense \( S^* \). In this case, \( a_{D,t} = a_{M',t} = 0.7 \).
+
+\vspace{6pt}
+Behaviorally, this mode of activation simulates a relation between primary-sensory effects of the unconditioned stimulus (\( S^* \)) and primary-motor precursors of the unconditioned response (\( R^* \)) to \( S^* \). In sum, \( M' \) activations by \( S^* \) simulate primary-sensory and primary-motor (UR precursors) components of an unconditioned reflex. Such activations \emph{per se} are not intended to simulate unconditioned reflexes as defined behaviorally.
+
+\vspace{6pt}
+It is also worth repeating that none of the \( M' \) units in the networks used in the simulations received a connection from the \( S* \) unit. Therefore, this unconditional activation mode never occurred in these simulations. Strictly speaking, then, these networks did not simulate unconditioned reflexes, for which the qualifier 'Pavlovian' in the  simulations refers only to the type of contingency used (response-independent reinforcement), not the occurrence of an unconditioned reflex. The implication is that according to DTD, unconditioned reflexes are not necessary for response-independent reinforcement to promote conditioning.
+
+\vspace{6pt}
+What is necessary for conditioning according to DTD is the unconditional  activation of some dopaminergic (\( D \)) units (e.g., ventral-tegmental neurons) by \( S^* \). However, these activations only have a neurobiological, not a behavioral interpretation.
+
+\subsection*{Conditional Activation Mode}
+
+Conditional activation applies to all other units, i.e., those not in \( D \cup M' \). It is based on their net excitatory and inhibitory input and prior activation. It operates through three mutually exclusive sub-modes:
+\begin{itemize}
+    \item \textbf{Reactivation:} If excitation exceeds inhibition and surpasses a threshold \( \theta_{j,t} \), the unit reactivates.
+    \item \textbf{Decay:} If excitation exceeds inhibition but is below threshold, past activation decays.
+    \item \textbf{Deactivation:} If inhibition outweighs excitation, activation is zeroed.
+\end{itemize}
+
+\noindent
+\textbf{Definitions:}
+\begin{itemize}
+  \item $\tau$ denotes a temporal-summation parameter (0.1 for all units).
+  \item $\kappa$ denotes a decay parameter (0.1 for all units).
+  \item $exc_{j,t}$ is the net excitatory input to unit $j$ at time $t$, defined as the sum of incoming activations weighted by synaptic strengths.
+  \item $inh_{j,t}$ is the total inhibitory input to unit $j$ at time $t$, such as from lateral or competitive inhibition.
+  \item $\theta_{j,t}$ is a dynamic threshold of unit $j$ at $t$, randomly drawn at $t$ from a normal distribution \( \mathcal{N}(0.2, 0.15) \).
+\end{itemize}
+
+\vspace{6pt}
+Each unit receives afferent excitation from \( m \) units and inhibition from \( n \) units:
+\[
+\mathit{exc}_{j,t} = \sum_{i=1}^m a^+_{i,t} w^+_{i,j,t}, \quad
+\mathit{inh}_{j,t} = \sum_{k=1}^n a^-_{k,t} w^-_{k,j,t}
+\]
+
+All networks used in this paper had only excitatory units, for which \[\mathit{inh}_{j,t} =0.0.\]
+
+By stipulation, \[L(\mathit{inh}_{j,t}) = 0.0\] was also the case, to avoid spontaneous inhibition in the absence of inhibitory units.
+The logistic (sigmoid) transform was defined as follows:
+\[
+L(x) = \frac{1}{1 + e^{-(x - \mu)/\sigma}}, \quad \mu = 0.5, \ \sigma = 0.1,
+\]
+where \[\mathit x = {exc}_{j,t}\] or \[\mathit x = {inh}_{j,t}\] This transform ensures smooth, bounded activations. Table 1 shows some simple numerical examples of how the activation function works.
+
+\begin{center}
+\begin{table}[htpb]
+\centering
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Mode} & \( a_{S^*_t} \) & \( j \) & \( \mathit{exc}_{j,t} \) & \( \mathit{inh}_{j,t} \) & \( a_{j,t} \) \\
+\midrule
+Unconditional     & 0.7  & \( D \)               & --   & --   & 0.7       \\
+Unconditional     & 0.8  & \( M' \)              & --   & --   & 0.8       \\
+Reactivation      & --   & \( \{ H, \mathit{S{''}}, \mathit{M{''}} \} \) & 0.75 & 0.30 & \( 0.525 \) \\
+Decay             & 0.3  & \( \{ H, \mathit{S{''}}, \mathit{M{''}} \} \) & 0.50 & 0.30 & \( 0.265 \) \\
+Deactivation      & --   & \( \{ H, \mathit{S{''}}, \mathit{M{''}} \} \) & 0.20 & 0.25 & 0.0       \\
+\bottomrule
+\end{tabular}
+\caption{Numerical examples of values under each activation mode for unit \( j \), depending on excitation and inhibition inputs.}
+\end{table}
+\end{center}
+
+
+\subsection*{Interpretation Note (Learning Function)}
+
+This function adjusts connection strengths (synaptic weights) between units depending on activation patterns and recent changes in network activity:
+\begin{itemize}
+  \item \textbf{Weight Gain:} If the post-synaptic unit is moderately active and there's been change (\(dt\)), the connection strengthens.
+  \item \textbf{Weight Loss:} If activation is weak or there's no change, the connection weakens slightly.
+\end{itemize}
+
+\noindent The `discrepancy' term \(d_{t}\) is what the TD in DTD means: A temporal difference between actual activations of either an \( H \) or a \( D \) unit in two successive moments, not a supervised error. This aligns the model more with reinforcement-style or unsupervised learning.
+
+\subsection*{Glossary of Symbols (Appendix B)}
+
+\begin{tabular}{ll}
+  \toprule
+  Symbol & Description \\
+  \midrule
+  \( w_{i,j,t} \) & Weight of connection from unit \( i \) to unit \( j \) \\
+  \( a_{i,t}, a_{j,t} \) & Activations of pre- and post-synaptic units \\
+\( \alpha_j, \beta_j \) & 
+\makecell[tl]{Rates for weight gain (0.5 for all connections)\\
+\hspace*{0.6em}and loss (0.1 for all connections), respectively} \\
+\( p_{i,t} \) & Effective synaptic influence from unit \( i \) \\
+  \( r_{j,t} \) & Remaining capacity for weight at unit \( j \) \\
+  \( d_{t} \) & Discrepancy measure indicating novelty \\
+  \bottomrule
+\end{tabular}
+\section*{Appendix B: Learning Function}
+
+This function governs changes in the strengths of variable connections in a DTD network (represented by thin lines with terminal buttons in the network diagrams). Each connection simulates a synaptic ensemble, with strength defined by a weight \( w_{i,j,t} \) that quantifies the efficacy of unit \( i \) in influencing the activation of unit \( j \) at time \( t \). 
+
+Typically, \( i \) corresponds to an \( S' \), \( S'' \), or \( M'' \) unit, and \( j \) to an \( S'' \), \( H \), \( M'' \), \( D \), or \( M' \) unit. \( S'' \) and \( M'' \) units can be either excitatory (\( + \)) or inhibitory (\( - \)). If excitatory, higher values of \( w_{i,j,t} \) (e.g., \( w^+_{i,j,t} \)) make it more likely to increase \( j \)'s activation. If inhibitory, a higher \( w^-_{i,j,t} \) makes it more likely to reduce \( j \)'s activation.
+
+All variable weights in DTD lie within the open interval \( (0.0, 1.0) \), excluding fixed weights from \( S^* \to D \) and \( S^* \to M' \), which are set to 1.0. This allows them to be interpreted as proportions or probabilities.
+
+\vspace{1em}
+\noindent
+The learning function is defined conditionally as follows:
+
+\[
+\Delta w_{i,j,t} = 
+\begin{cases}
+\alpha_j a_{j,t} p_{i,t} r_{j,t} d_{t} & \text{if } d_t \geq 0.001 \quad \text{(Weight gain)} \\
+-\beta_j a_{i,t} a_{j,t} & \text{otherwise} \quad \text{(Weight loss)}
+\end{cases}
+\]
+
+\[
+w_{i,j,t} = w_{i,j,t-1} + \Delta w_{i,j,t}
+\]
+
+Here, \( \Delta \) indicates change and should not be confused with the “delta rule” from error-correction models.
+
+\vspace{1em}
+\noindent
+Definitions:
+
+\begin{itemize}
+    \item \( a_{i,t} \): activation of pre-synaptic unit \( i \)
+    \item \( a_{j,t} \): activation of post-synaptic unit \( j \)
+    \item \( \alpha_j \): rate of weight gain (0.5 for all connections)
+    \item \( \beta_j \): rate of weight loss (0.1 for all connections)
+    \item \( d_t \): discrepancy magnitude at time \( t \) (defined below)
+    \item \( p_{i,t} = \dfrac{a_{i,t} w_{i,j,t-1}}{\textit{exc}_{j,t}} \), where \( \textit{exc}_{j,t} \) is the total effective excitatory input to unit \( j \) at time \( t \) (as defined above)
+    \item \( r_{j,t} = 1 - \sum_{i=1}^{n} w_{i,j,t} \), i.e., remaining weight capacity on \( j \)
+\end{itemize}
+
+\vspace{1em}
+\noindent
+Computation of discrepancy \( d_t \):
+
+\[
+d_t =
+\begin{cases}
+\overline{d}_{\mathit{H},t} = \left( \sum\limits_{k=1}^{n_{\mathit{H}}} \left| a_{\mathit{H}_k,t} - a_{\mathit{H}_k,t-1} \right| \right) / n_{\mathit{H}} + \overline{d}_{\mathit{D},t} \left(1 - \overline{d}_{\mathit{H},t} \right) & \text{if } j \in S'' \cup \mathit{H} \\
+\overline{d}_{\mathit{D},t} = \left( \sum\limits_{m=1}^{n_{\mathit{D}}} \left( a_{\mathit{D}_m,t} - a_{\mathit{D}_m,t-1} \right) \right) / n_{\mathit{D}} & \text{if } j \in M'' \cup \mathit{D} \cup M'
+\end{cases}
+\]
+
+\noindent
+The factor \( (1 - \overline{d}_{\mathit{H},t-1}) \) in the \( \overline{d}_{\mathit{H},t} \) equation serves as a dynamic saturation mechanism. It progressively reduces the impact of newly computed \( \mathit{H} \) discrepancies as prior discrepancy levels approach 1.0. This prevents the amplified discrepancy signal from exceeding its maximum bound and maintains the final discrepancy \( d_t \) within a constrained and interpretable range.
+
+\vspace{1em}
+The discrepancy \( \overline{d}_{\mathit{H},t} \) is computed as the average of \textit{absolute} changes in activation across time for each \( \mathit{H} \) unit, while \( \overline{d}_{\mathit{D},t} \) reflects the average of \textit{signed} changes in activation for each \( \mathit{D} \) unit. This difference stems from the distinct roles assumed for the two types of units:
+
+\begin{itemize}
+  \item \( \mathit{H} \) units are assumed to detect changes in their moment-to-moment activations, regardless of direction. As such, their discrepancy signals are defined as absolute differences: \( \left| a_{\mathit{H}_k,t} - a_{\mathit{H}_k,t-1} \right| \). Therefore, both increases and decreases in \( \mathit{H} \) activation always yield positive discrepancies. As a result of this, all \( \mathit{S}' \rightarrow \mathit{S}'' \) and \( \mathit{S}'' \rightarrow \mathit{H} \) connections are heavily influenced by consistently positive \( \mathit{H} \) discrepancies. In principle, this could cause those connections to only gain weight. However, since the final discrepancy \( d_t \) also incorporates \( \mathit{D} \) discrepancies, which can be negative (see below), those connections could still lose some weight under certain conditions.
+
+  \item \( \mathit{D} \) units, by contrast, are assumed to detect directional mismatches. Retaining the sign in \( \left( a_{\mathit{D}_m,t} - a_{\mathit{D}_m,t-1} \right) \) allows these units to detect the direction of changes in their activations. As a result of this, \( \mathit{S}'' \rightarrow \mathit{M}'' \), \( \mathit{M}'' \rightarrow \mathit{D} \), and \( \mathit{M}'' \rightarrow \mathit{M}' \) connections are more susceptible to weight loss under certain conditions (e.g., extinction contingencies).
+\end{itemize}
+
+\vspace{1em}
+\noindent
+The factor \( (1 - \overline{d}_{\mathit{H},t-1}) \) in the \( \overline{d}_{\mathit{H},t} \) equation serves as a dynamic saturation mechanism. It progressively reduces the impact of newly computed \( \mathit{H} \) discrepancies as prior discrepancy levels approach 1.0. This prevents the amplified discrepancy signal from exceeding its maximum bound and maintains the final discrepancy \( d_t \) within a constrained and interpretable range.
+
+\vspace{1em}
+The assumptions regarding \( \mathit{H} \) and \( \mathit{D} \) units are intended only as working hypotheses to capture putative functional differences between hippocampal and dopaminergic systems. Specifically, the use of unsigned versus signed discrepancy signals are very abstract computational interpretations of emerging neurobiological evidence suggesting that hippocampal CA1 circuits may serve as detectors of prediction mismatch regardless of direction, whereas dopaminergic neurons in the ventral tegmental area (VTA) signal directional prediction errors (Takahashi et al., 2023; Bendor \& Wang, 2020; Lisman \& Grace, 2023). Those interpretations remain open to detailed empirical testing and are presented here as one possible mapping of computational roles onto neural substrates.
+
+\vspace{1em}
+In our simulations, we used \( n_{\mathit{H}} = 2 \) and \( n_{\mathit{D}} = 1 \), where \( n_{\mathit{H}} \) and \( n_{\mathit{D}} \) denote the number of \( \mathit{H} \) and \( \mathit{D} \) units, respectively. Consequently, the average \( \mathit{D} \) discrepancy simplifies to the individual difference, though the general notation is preserved for scalability.
+
+These discrepancies are temporal differences in activations of \( H \) and \( D \) units across successive moments. They are 'diffuse' in that the same \( d_t \) modulates weight changes across all applicable connections. All networks used in this study had only one \( H \) and one \( D \), but in networks that have multiple units of either or both types, an average discrepancy magnitude is computed across all units of the corresponding type. Table 2 shows some simple numerical examples of how the learning function works.
+
+\begin{center}
+\begin{table}[htpb]
+\captionsetup{justification=raggedright, singlelinecheck=false}
+\centering
+\begin{tabular}{@{}llllllll@{}}
+\toprule
+\textbf{Mode} & \( a_{i,t} \) & \( a_{j,t} \) & \( w_{i,j,t{-}1} \) & \( p_{i,t} \) & \( r_{j,t} \) & \( d_t \) & \( \Delta w_{i,j,t} \) \\
+\midrule
+Weight Gain   & 0.4 & 0.6 & 0.3 & 0.12 & 0.5 & 0.8  & \( \approx 0.012 \) \\
+Weight Loss   & 0.4 & 0.002 & 0.3 & --   & --  & 0.0005 & \( -0.0008 \) \\
+\bottomrule
+\end{tabular}
+\caption{Numerical Examples of Learning Function Modes}
+\end{table}
+\end{center}
+
+\subsection*{}
+\noindent
+\underline{Hebbian component}: The term \( a_{j,t} p_{i,t} \) in the gain mode supports a Hebbian dynamic: co-activation of \( i \) and \( j \) promotes connection strengthening. The loss mode also includes a Hebbian product \( a_{i,t} a_{j,t} \). Furthermore, the factors \( p_{i,t} \) and \( r_{j,t} \) implement a 'rich-get-richer' competition: Connections with higher afferent activations and larger weights tend to gain more weight, subject to the general weight limit of 1.0 per unit \( j \).
+
+\vspace{0.8em}
+\noindent
+\underline{Technically, Temporal Discrepancies are not Errors}:
+Although \( d_t \) is a temporal discrepancy, it does not constitute an "error signal" in the traditional sense of supervised learning. In connectionist terms, an error signal is defined as a difference between an actual and expected output activation. DTD contains no explicit 'expected' activations; only actual ones exist. Thus, it aligns more with unsupervised, reinforcement-style learning rather than error-correction learning. The distinction is important: While all error signals are differences, not all differences qualify as error signals.
+
+\subsection*{References}
+
+\vspace{0.8em}
+\noindent
+\hangindent=1.5em
+Bendor, D., \& Wang, X. (2008). Neural response properties of primary, rostral, and rostrotemporal core fields in the auditory cortex of marmoset monkeys. \textit{Journal of Neurophysiology, 100}(2), 888-906. https://doi.org/10.1152/jn.00884.2007
+
+\vspace{0.8em}
+\noindent
+\hangindent=1.5em
+Lisman, J. E., \& Grace, A. A. (2023). The hippocampal-VTA loop: Controlling the entry of information into long-term memory. \textit{Neuron}, \textit{46}(5), 703-713. https://doi.org/10.1016/j.neuron.2005.05.002
+
+\vspace{0.8em}
+\noindent
+\hangindent=1.5em
+Takahashi, Y. K., Roesch, M. R., Stalnaker, T. A., Haney, R. Z., Calu, D. J., Taylor, A. R., Burke, K. A., \& Schoenbaum, G. (2009). The orbitofrontal cortex and ventral tegmental area are necessary for learning from unexpected outcomes. \textit{Neuron, 62}(2), 269-280. https://doi.org/10.1016/j.neuron.2009.03.005
+
+\section*{Appendix C: The Update Procedure}
+
+In simulations with the DTD model, the update procedure determines how new activations and weights replace previous values during a theoretical moment \( t \).
+
+All published simulations using DTD have employed an \textbf{asynchronous-random update} scheme, applied across all computational units:
+
+\begin{itemize}
+  \item It is \emph{asynchronous} because a unit's newly computed activation value replaces its prior value immediately, without waiting for other units' updates.
+  \item It is \emph{random} because, at each moment \( t \), the list of all updateable units is shuffled (uniformly), and activations are updated in that random order.
+\end{itemize}
+
+This random order does not typically coincide with the spatial order of feedforward architectures like those used in the network figures. For example, in a five-unit network, there are \(5! = 120\) equally probable update sequences at each moment \( t \).
+
+Importantly, this temporal asynchrony introduces another stochasticity factor, so it can lead to different simulation results. For instance, if a source unit (e.g., \( S''_1 \)) is updated after its targets (e.g., \( H \) or \( M' \)), those targets will be influenced by the \emph{previous} value of \( S''_1 \), potentially introducing a one-moment delay in effect propagation.
+
+Empirical simulation testing of other update procedures (e.g., synchronous or sequential variants) revealed that only the asynchronous-random scheme generated core DTD phenomena, such as:
+\begin{itemize}
+  \item The interstimulus-interval (ISI) function
+  \item Sensitivity of ISI functions to network depth
+\end{itemize}
+
+Algorithmically, our simulations used this procedure to update \textbf{activations first}, followed by the computation of \textbf{discrepancies}, and finally, \textbf{weights}. Weight updates are deferred until all discrepancies are available, as they depend on activation temporal differences of certain units. Although such update schedules are often viewed as implementation details, we consider this mechanism to be a \emph{defining feature} of the DTD model, on par with its architectural and neurocomputational components.
+
+\vspace{1.0em}
+Finally, we recognize that the asynchronous-random update procedure raises questions about biological plausibility. Unfortunately, at present, there is not sufficient evidence to assert without reasonable doubt that the procedure is neurobiologically plausible. Consequently, the procedure was originally selected for computational purposes. Our guiding conjecture is that the procedure might be more neurobiologically plausible than strictly sequential synchronous alternatives. Neurons operate with local autonomy and variable latency, and a random-asynchronous update procedure may reflect this distributed nature more accurately. Furthermore, several behavioral phenomena simulated using DTD only emerge under this procedure, suggesting that it is more than a computational artifact.
+
+\end{document}
+
+\end{document}
